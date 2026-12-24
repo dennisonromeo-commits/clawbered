@@ -283,14 +283,14 @@ function renderStats(D) {
     return `<div class="fmt-row"><div class="nm"><b>${esc(f.plat)}</b><span>${esc(f.tclass)} · ${nf(f.games)} games</span></div>
       <div class="wdl" role="img" aria-label="${f.W} wins, ${f.D} draws, ${f.L} losses" title="${f.W} W · ${f.D} D · ${f.L} L"><i class="w" style="width:${w}%"></i><i class="d" style="width:${d}%"></i><i class="l" style="width:${l}%"></i></div>
       <div class="sc">${f.score}%</div></div>`;
-  }).join("") + `<div class="legend"><span><i style="background:#B0905A"></i>wins</span><span><i style="background:#8A8178"></i>draws</span><span><i style="background:#3B2E26"></i>losses</span><span>score = W + ½D</span></div>`;
+  }).join("") + `<div class="legend"><span><i style="background:#C9A769"></i>wins</span><span><i style="background:#8F9991"></i>draws</span><span><i style="background:#3B2E26"></i>losses</span><span>score = W + ½D</span></div>`;
 
   // donut
-  const wb = s.wins_by, keys = [["time", "On time", "#B0905A"], ["mate", "Checkmate", "#F3EEE4"], ["resign", "Resignation", "#8A8178"], ["abandon", "Abandoned", "#5C534C"]];
+  const wb = s.wins_by, keys = [["time", "On time", "#C9A769"], ["mate", "Checkmate", "#F3EEE4"], ["resign", "Resignation", "#8F9991"], ["abandon", "Abandoned", "#5C534C"]];
   const tot = keys.reduce((a, [k]) => a + (wb[k] || 0), 0);
   let acc = 0; const R = 54, C = 2 * Math.PI * R;
   const arcs = keys.map(([k, , c]) => { const f = (wb[k] || 0) / tot; const seg = `<circle r="${R}" cx="75" cy="75" fill="none" stroke="${c}" stroke-width="26" stroke-dasharray="${f * C} ${C}" stroke-dashoffset="${-acc * C}" transform="rotate(-90 75 75)"/>`; acc += f; return seg; }).join("");
-  $("winsby").innerHTML = `<div class="donut-wrap"><svg class="donut" viewBox="0 0 150 150" role="img" aria-label="${keys.map(([k, n]) => `${n}: ${wb[k] || 0}`).join(", ")}">${arcs}<circle r="41" cx="75" cy="75" fill="#0F0E0D"/><text x="75" y="78" text-anchor="middle" fill="#8A8178" font-size="11" font-family="Jost,sans-serif" letter-spacing="2">HOW</text></svg>
+  $("winsby").innerHTML = `<div class="donut-wrap"><svg class="donut" viewBox="0 0 150 150" role="img" aria-label="${keys.map(([k, n]) => `${n}: ${wb[k] || 0}`).join(", ")}">${arcs}<circle r="41" cx="75" cy="75" fill="#0B1410"/><text x="75" y="78" text-anchor="middle" fill="#8F9991" font-size="11" font-family="Jost,sans-serif" letter-spacing="2">HOW</text></svg>
     <div class="donut-legend">${keys.map(([k, n, c]) => `<div><span><i style="background:${c}"></i>${n}</span><b>${nf(wb[k] || 0)} <small>${tot ? Math.round((100 * (wb[k] || 0)) / tot) : 0}%</small></b></div>`).join("")}</div></div>`;
 
   const P = s.peaks;
@@ -473,7 +473,7 @@ function renderRatings(D) {
   }).filter(Boolean);
   let showTrend = true, kx = -1;
   $("rating-foot").textContent = `Dashed line: ${TREND_DAYS}-day rolling average of the daily closing ratings (shown once ${TREND_MIN}+ days are in the window). A 500-game moving average isn't possible from the published data, which stores one closing rating per day rather than one per game.`;
-  const STY = { "Chess.com bullet": ["#B0905A", "", "chesscom_bullet"], "Lichess bullet": ["#F3EEE4", "", "lichess_bullet"], "Chess.com blitz": ["#8A8178", "7 5", "chesscom_blitz"], "Lichess blitz": ["#5C534C", "7 5", "lichess_blitz"] };
+  const STY = { "Chess.com bullet": ["#C9A769", "", "chesscom_bullet"], "Lichess bullet": ["#F3EEE4", "", "lichess_bullet"], "Chess.com blitz": ["#8F9991", "7 5", "chesscom_blitz"], "Lichess blitz": ["#5C534C", "7 5", "lichess_blitz"] };
   const names = Object.keys(R.series).sort((a, b) => Object.keys(STY).indexOf(a) - Object.keys(STY).indexOf(b));
   // Chess.com bullet is the featured line; the others are optional, secondary toggles (off by default).
   const FEATURED = "Chess.com bullet";
@@ -494,14 +494,14 @@ function renderRatings(D) {
     let lo = Math.floor((Math.min(...vals) - 30) / 100) * 100, hi = Math.ceil((Math.max(...vals) + 30) / 100) * 100;
     if (!vals.length) { lo = 1000; hi = 2000; }
     const Y = (v) => m.t + (1 - (v - lo) / (hi - lo)) * (H - m.t - m.b);
-    let g = `<defs><linearGradient id="rc-grad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#B0905A" stop-opacity=".35"/><stop offset="1" stop-color="#B0905A" stop-opacity="0"/></linearGradient></defs>`;
+    let g = `<defs><linearGradient id="rc-grad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#C9A769" stop-opacity=".35"/><stop offset="1" stop-color="#C9A769" stop-opacity="0"/></linearGradient></defs>`;
     svg._skipLast = new Set();
-    for (let v = lo; v <= hi; v += 100) g += `<line x1="${m.l}" x2="${W - m.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="rgba(176,144,90,.22)"/><text x="${m.l - 8}" y="${Y(v) + 4}" text-anchor="end" fill="#8A8178" font-size="${12 * fs}" font-family="Jost,sans-serif" font-variant="tabular-nums">${v}</text>`;
+    for (let v = lo; v <= hi; v += 100) g += `<line x1="${m.l}" x2="${W - m.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="rgba(201,167,105,.22)"/><text x="${m.l - 8}" y="${Y(v) + 4}" text-anchor="end" fill="#8F9991" font-size="${12 * fs}" font-family="Jost,sans-serif" font-variant="tabular-nums">${v}</text>`;
     const s0 = new Date(R.period.start), s1 = new Date(R.period.end);
     for (let d = new Date(Date.UTC(s0.getUTCFullYear(), s0.getUTCMonth(), 1)); d <= s1; d.setUTCMonth(d.getUTCMonth() + 1)) {
       const iso = d.toISOString().slice(0, 10), x = X(iso);
-      if (narrow && d.getUTCMonth() % 2) { g += `<line x1="${x}" x2="${x}" y1="${m.t}" y2="${H - m.b}" stroke="rgba(176,144,90,.12)"/>`; continue; }
-      g += `<line x1="${x}" x2="${x}" y1="${m.t}" y2="${H - m.b}" stroke="rgba(176,144,90,.16)"/><text x="${x + 4}" y="${H - m.b + 20}" fill="#8A8178" font-size="${12 * fs}" font-family="Jost,sans-serif">${MON[d.getUTCMonth()]}</text>`;
+      if (narrow && d.getUTCMonth() % 2) { g += `<line x1="${x}" x2="${x}" y1="${m.t}" y2="${H - m.b}" stroke="rgba(201,167,105,.12)"/>`; continue; }
+      g += `<line x1="${x}" x2="${x}" y1="${m.t}" y2="${H - m.b}" stroke="rgba(201,167,105,.16)"/><text x="${x + 4}" y="${H - m.b + 20}" fill="#8F9991" font-size="${12 * fs}" font-family="Jost,sans-serif">${MON[d.getUTCMonth()]}</text>`;
     }
     for (const n of vis) {
       const [c, dash, pk] = STY[n] || ["#aaa", "", null];
@@ -517,7 +517,7 @@ function renderRatings(D) {
         const px = X(P.date), py = Y(P.peak);
         const feat = n === FEATURED, nearEnd = px > W - m.r - 120;
         const labY = py < m.t + 36 ? py + (feat ? 28 : 20) : py - (feat ? 22 : 14);
-        g += `<circle class="${feat ? "peak-dot" : ""}" data-peak="${P.peak}" cx="${px}" cy="${py}" r="${feat ? 8 : 5}" fill="${c}" stroke="#0F0E0D" stroke-width="2"/>`
+        g += `<circle class="${feat ? "peak-dot" : ""}" data-peak="${P.peak}" cx="${px}" cy="${py}" r="${feat ? 8 : 5}" fill="${c}" stroke="#0B1410" stroke-width="2"/>`
           + `<text x="${nearEnd ? px - 14 : px}" y="${labY}" text-anchor="${nearEnd ? "end" : "middle"}" fill="${c}" font-size="${(feat ? 16 : 12) * fs}" font-family="Jost,sans-serif" font-variant="tabular-nums" letter-spacing=".08em">PEAK ${P.peak}${feat ? " · " + fmtDate(P.date).replace(/, \d{4}/, "") : ""}</text>`;
         if (onLine && onLine === pts[pts.length - 1]) { svg._skipLast = (svg._skipLast || new Set()).add(n); }
       }
@@ -571,7 +571,7 @@ function renderRatings(D) {
   });
   svg.addEventListener("blur", () => { tip.style.opacity = 0; svg.querySelector("#rc-x")?.setAttribute("opacity", 0); });
   draw();
-  renderMonthly(R, FEATURED, STY[FEATURED]?.[0] || "#B0905A");
+  renderMonthly(R, FEATURED, STY[FEATURED]?.[0] || "#C9A769");
   $("climb-cards").innerHTML = Object.entries(STY).filter(([n, s]) => R.peaks?.[s[2]]).map(([n, s]) => {
     const p = R.peaks[s[2]], d = p.current - p.first;
     return `<div class="climb" style="--c:${s[0]}"><div class="t">${esc(n)}</div><div class="v">${p.current}</div><div class="s">started 2026 at ${p.first} · 2026 peak ${p.peak}</div>${d > 0 ? `<div class="up">▲ +${d} this year</div>` : `<div class="up">2026 peak ${p.peak} on ${fmtDate(p.date)}</div>`}</div>`;
@@ -609,14 +609,14 @@ function renderHeat(D) {
     for (let h = 0; h < 24; h++) {
       const c = cell.get(`${wd}-${h}`);
       const t = c ? c.wins / maxW : 0;
-      const bg = c ? `rgba(176,144,90,${(0.1 + 0.9 * Math.pow(t, 0.8)).toFixed(3)})` : "";
+      const bg = c ? `rgba(201,167,105,${(0.1 + 0.9 * Math.pow(t, 0.8)).toFixed(3)})` : "";
       const desc = `${DAYS[wd]} ${hr12(h)} ET: ${c ? `${c.wins} wins from ${c.games} games, ${c.score}% score` : "no games"}${best.has(`${wd}-${h}`) ? ", one of the best slots" : ""}`;
       html += `<div class="c ${best.has(`${wd}-${h}`) ? "best" : ""}" data-k="${wd}-${h}" role="button" tabindex="${wd === 0 && h === 0 ? 0 : -1}" aria-label="${desc}" style="${bg ? "background:" + bg : ""}" title="${desc}"></div>`;
     }
   }
   $("heat-grid").innerHTML = html;
   $("heat-grid").insertAdjacentHTML("afterend", "");
-  document.querySelector(".heat-scroll").insertAdjacentHTML("afterend", `<div class="heat-legend">fewer wins <i style="background:rgba(176,144,90,.18)"></i><i style="background:rgba(176,144,90,.4)"></i><i style="background:rgba(176,144,90,.7)"></i><i style="background:#B0905A"></i> more wins · mark = best score % (with enough games)</div>`);
+  document.querySelector(".heat-scroll").insertAdjacentHTML("afterend", `<div class="heat-legend">fewer wins <i style="background:rgba(201,167,105,.18)"></i><i style="background:rgba(201,167,105,.4)"></i><i style="background:rgba(201,167,105,.7)"></i><i style="background:#C9A769"></i> more wins · mark = best score % (with enough games)</div>`);
   const show = (k, el) => {
     const c = cell.get(k); const [wd, h] = k.split("-").map(Number);
     $("heat-grid").querySelectorAll(".sel").forEach((x) => x.classList.remove("sel")); el.classList.add("sel");
