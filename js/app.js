@@ -923,10 +923,11 @@ function renderTournaments(D) {
     </div>` : "";
 
   const range = S.from && S.to ? (S.from === S.to ? fmtDate(S.from) : `${fmtDate(S.from)} – ${fmtDate(S.to)}`) : "";
+  const topPerfItem = items.reduce((best, x) => (x.performance != null && (!best || x.performance > best.performance) ? x : best), null);
   const stats = items.length ? `<div class="stat-grid tn-stats">
       <div class="stat"><div class="v">${nf(S.played ?? items.length)}</div><div class="l">Lichess tournaments</div><div class="s">${esc(range)}</div></div>
       <div class="stat"><div class="v">${esc(tnOrdinal(S.best_rank))}</div><div class="l">Best finish</div><div class="s">${S.best_players ? `of ${nf(S.best_players)}` : ""}</div></div>
-      <div class="stat"><div class="v">${nf(S.top10 ?? 0)}</div><div class="l">Top 10s</div><div class="s">${nf(S.podiums ?? 0)} podium${(S.podiums ?? 0) === 1 ? "" : "s"}</div></div>
+      <div class="stat"><div class="v">${topPerfItem ? esc(topPerfItem.performance) : "–"}</div><div class="l">Top performance</div><div class="s">${topPerfItem?.date ? esc(fmtDate(topPerfItem.date)) : ""}</div></div>
       <div class="stat"><div class="v">${nf(S.games ?? items.reduce((a, x) => a + (x.games || 0), 0))}</div><div class="l">Arena games</div><div class="s">Hourly Bullet Arena</div></div>
     </div>` : "";
 
