@@ -3,7 +3,7 @@ import { Replay, buildPositions, miniBoard, HANDLES, baseSeconds, brilliantRaw, 
 import { Chess } from "../vendor/chessjs/chess.js";
 
 const CFG = window.CLAWBERED_CONFIG || { dataPaths: ["data/"] };
-const FILES = ["summary", "highlights", "games_of_period", "clock_chaos", "openings", "rating_timeline", "heatmap", "upsets", "endgame", "vault", "brilliant_moves", "rosen_score", "rosen_examples"];
+const FILES = ["summary", "highlights", "games_of_period", "clock_chaos", "openings", "rating_timeline", "heatmap", "upsets", "endgame", "vault", "brilliant_moves", "rosen_score", "rosen_examples", "tournaments"];
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const nf = (n) => Number(n).toLocaleString("en-US");
@@ -859,6 +859,112 @@ function renderRosen(D) {
   }
 }
 
+
+// ---------- Tournaments (data/tournaments.json) ----------
+function tnRecord(w, l, d) {
+  const parts = [`${w}–${l}`];
+  if (d) parts.push(String(d));
+  return parts.join("–");
+}
+function tnOrdinal(n) {
+  const v = Number(n), s = ["th", "st", "nd", "rd"], m = v % 100;
+  return `${v}${s[(m - 20) % 10] || s[m] || s[0]}`;
+}
+function renderTournaments(D) {
+  const T = D.tournaments, sec = $("tournaments"), body = $("tn-body");
+  if (!sec || !body) return;
+  const wins = Array.isArray(T?.chesscom?.wins) ? T.chesscom.wins : [];
+  const other = Array.isArray(T?.chesscom?.other) ? T.chesscom.other : [];
+  const items = Array.isArray(T?.lichess?.items) ? T.lichess.items : [];
+  if (!T || (!wins.length && !items.length)) { sec.style.display = "none"; return; }
+  const S = T.lichess?.summary || {};
+  const winHtml = wins.map((w) => {
+    const bits = [
+      w.platform || "Chess.com",
+      w.rated ? "rated" : "",
+      w.format || "",
+      w.time_control ? `${w.time_control} ${w.time_class || ""}`.trim() : (w.time_class || ""),
+      w.rounds ? `${w.rounds} rounds` : "",
+    ].filter(Boolean);
+    const rec = Number.isFinite(w.wins) ? tnRecord(w.wins, w.losses || 0, w.draws || 0) : "";
+    return `<article class="tn-win">
+      <div class="tn-place"><span class="tn-place-n">${esc(tnOrdinal(w.placement || 1))}</span><span class="tn-place-l">Place</span></div>
+      <div class="tn-winbody">
+        <p class="tn-kicker">Chess.com tournament win</p>
+        <h3 class="tn-name">${esc(w.name)}</h3>
+        <p class="tn-meta">${esc(fmtDate(w.date))}</p>
+        <p class="tn-meta">${esc(bits.join(" · "))}</p>
+        <dl class="tn-facts">
+          <div><dt>Field</dt><dd>${nf(w.players)} players</dd></div>
+          <div><dt>Score</dt><dd>${esc(rec)}</dd></div>
+          <div><dt>Finish</dt><dd>${esc(tnOrdinal(w.placement || 1))} place</dd></div>
+          ${w.performance != null ? `<div><dt>Performance</dt><dd>${esc(w.performance)}</dd></div>` : ""}
+        </dl>
+      </div>
+    </article>`;
+  }).join("");
+
+  const otherHtml = other.length ? `<div class="tn-also">
+      <h3 class="tn-h">Also played on Chess.com</h3>
+      <ul class="tn-also-list">${other.map((o) => {
+        const finish = o.placement ? `${tnOrdinal(o.placement)} of ${nf(o.players)}` : "";
+        const score = Number.isFinite(o.wins) ? tnRecord(o.wins, o.losses || 0, o.draws || 0) : (Number.isFinite(o.points) ? `${o.points} points` : "");
+        const tc = [o.time_control, o.time_class].filter(Boolean).join(" ");
+        const perf = o.performance != null ? `Perf ${esc(o.performance)}` : "";
+        return `<li><span class="tn-also-name">${esc(o.name)}</span><span>${esc(fmtDate(o.date))}</span><span>${esc([o.format, tc].filter(Boolean).join(" · "))}</span><span>${esc(finish)}</span><span>${esc(score)}</span><span class="tn-also-perf">${perf}</span></li>`;
+      }).join("")}</ul>
+    </div>` : "";
+
+  const range = S.from && S.to ? (S.from === S.to ? fmtDate(S.from) : `${fmtDate(S.from)} – ${fmtDate(S.to)}`) : "";
+  const stats = items.length ? `<div class="stat-grid tn-stats">
+      <div class="stat"><div class="v">${nf(S.played ?? items.length)}</div><div class="l">Lichess tournaments</div><div class="s">${esc(range)}</div></div>
+      <div class="stat"><div class="v">${esc(tnOrdinal(S.best_rank))}</div><div class="l">Best finish</div><div class="s">${S.best_players ? `of ${nf(S.best_players)}` : ""}</div></div>
+      <div class="stat"><div class="v">${nf(S.top10 ?? 0)}</div><div class="l">Top 10s</div><div class="s">${nf(S.podiums ?? 0)} podium${(S.podiums ?? 0) === 1 ? "" : "s"}</div></div>
+      <div class="stat"><div class="v">${nf(S.games ?? items.reduce((a, x) => a + (x.games || 0), 0))}</div><div class="l">Arena games</div><div class="s">Hourly Bullet Arena</div></div>
+    </div>` : "";
+
+  const rows = items.map((x) => {
+    const rec = Number.isFinite(x.wins) ? tnRecord(x.wins, x.losses || 0, x.draws || 0) : "";
+    return `<tr>
+      <td>${esc(fmtDate(x.date))}<span class="tn-time">${esc(x.time_et || "")} ET</span></td>
+      <td>${esc(x.name)}</td>
+      <td>${esc([x.time_control, x.time_class].filter(Boolean).join(" "))}</td>
+      <td>${esc(tnOrdinal(x.rank))} <span class="tn-of">of ${nf(x.players)}</span></td>
+      <td>${nf(x.score)}</td>
+      <td>${nf(x.games)}${rec ? `<span class="tn-time">${esc(rec)}</span>` : ""}</td>
+      <td>${x.performance != null ? esc(x.performance) : "–"}</td>
+    </tr>`;
+  }).join("");
+  const cards = items.map((x) => {
+    const rec = Number.isFinite(x.wins) ? tnRecord(x.wins, x.losses || 0, x.draws || 0) : "";
+    return `<article class="tn-card">
+      <div class="tn-card-top"><b>${esc(x.name)}</b><span>${esc(fmtDate(x.date))} · ${esc(x.time_et || "")} ET</span></div>
+      <dl>
+        <div><dt>Time control</dt><dd>${esc([x.time_control, x.time_class].filter(Boolean).join(" "))}</dd></div>
+        <div><dt>Rank</dt><dd>${esc(tnOrdinal(x.rank))} of ${nf(x.players)}</dd></div>
+        <div><dt>Score</dt><dd>${nf(x.score)}</dd></div>
+        <div><dt>Games</dt><dd>${nf(x.games)}${rec ? ` · ${esc(rec)}` : ""}</dd></div>
+        <div><dt>Performance</dt><dd>${x.performance != null ? esc(x.performance) : "–"}</dd></div>
+      </dl>
+    </article>`;
+  }).join("");
+
+  const table = items.length ? `<div class="tn-lichess">
+      <h3 class="tn-h">Lichess tournaments played</h3>
+      ${stats}
+      <div class="tn-scroll">
+        <table class="tn-table">
+          <thead><tr><th>Date</th><th>Tournament</th><th>Time control</th><th>Rank</th><th>Score</th><th>Games</th><th>Performance</th></tr></thead>
+          <tbody>${rows}</tbody>
+        </table>
+      </div>
+      <div class="tn-cards">${cards}</div>
+      <p class="tn-note">Arena score is Lichess tournament points, not a win total. Performance is the tournament performance rating.</p>
+    </div>` : "";
+
+  body.innerHTML = winHtml + otherHtml + table;
+}
+
 // ---------- anchor landing: deep links (#rosen, #vault…) and nav clicks land on the section heading ----------
 // Sections fill in after load (data, fonts, boards), so the first jump lands short. For a short window we
 // re-align to the target whenever the layout resizes, and stop immediately if the user scrolls themselves.
@@ -1024,7 +1130,7 @@ async function main() {
   catch (e) { console.error(e); $("hero-tickets").innerHTML = `<div class="ticket"><div class="l">Data not found</div><div class="s">${esc(e.message)}</div></div>`; return; }
   window.CLAWBERED_DATA = D;
   registerAll(D);
-  const steps = [renderHero, renderBrilliant, renderRosen, renderStats, renderReel, renderGOTW, renderChaos, renderOpenings, renderRatings, renderHeat, renderUpsets, renderGrind, renderVault, heroBoard];
+  const steps = [renderHero, renderBrilliant, renderTournaments, renderRosen, renderStats, renderReel, renderGOTW, renderChaos, renderOpenings, renderRatings, renderHeat, renderUpsets, renderGrind, renderVault, heroBoard];
   for (const f of steps) { try { f(D); } catch (e) { console.error(`[CLAWBERED] ${f.name} failed`, e); } }
   hydrateMinis();
   const s = D.summary?.period;

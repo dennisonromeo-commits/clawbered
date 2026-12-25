@@ -1,0 +1,135 @@
+{
+  "as_of": "2026-12-25",
+  "chesscom": {
+    "wins": [
+      {
+        "name": "Chessbacon Rapid Swiss",
+        "platform": "Chess.com",
+        "date": "2025-06-05",
+        "format": "Swiss",
+        "rated": true,
+        "official": false,
+        "time_control": "10+0",
+        "time_class": "rapid",
+        "rounds": 3,
+        "players": 7,
+        "withdrew": 2,
+        "placement": 1,
+        "wins": 3,
+        "losses": 0,
+        "draws": 0,
+        "performance": 1397
+      }
+    ],
+    "other": [
+      {
+        "name": "2|1 Bullet",
+        "platform": "Chess.com",
+        "date": "2025-06-16",
+        "format": "Swiss",
+        "rated": true,
+        "time_control": "2+1",
+        "time_class": "bullet",
+        "rounds": 7,
+        "players": 76,
+        "placement": 4,
+        "wins": 5,
+        "losses": 2,
+        "draws": 0,
+        "games": 7,
+        "avg_opponent_rating": 953.14,
+        "performance": 1112
+      },
+      {
+        "name": "1 + 0 Bullet",
+        "platform": "Chess.com",
+        "date": "2026-08-27",
+        "format": "Arena",
+        "rated": true,
+        "time_control": "1+0",
+        "time_class": "bullet",
+        "players": 742,
+        "registered": 705,
+        "placement": 87,
+        "points": 15,
+        "games": 12,
+        "avg_opponent_rating": 1459.17,
+        "performance": 1401
+      }
+    ]
+  },
+  "lichess": {
+    "summary": {
+      "played": 3,
+      "best_rank": 13,
+      "best_players": 353,
+      "top10": 0,
+      "podiums": 0,
+      "from": "2026-02-25",
+      "to": "2026-02-27",
+      "games": 44
+    },
+    "items": [
+      {
+        "name": "Hourly Bullet Arena",
+        "platform": "Lichess",
+        "date": "2026-02-27",
+        "time_et": "4:00 PM",
+        "format": "Arena",
+        "rated": true,
+        "time_control": "1+0",
+        "time_class": "bullet",
+        "minutes": 27,
+        "players": 353,
+        "rank": 13,
+        "score": 24,
+        "games": 14,
+        "wins": 8,
+        "losses": 6,
+        "draws": 0,
+        "performance": 1905,
+        "rating": 1906
+      },
+      {
+        "name": "Hourly Bullet Arena",
+        "platform": "Lichess",
+        "date": "2026-02-27",
+        "time_et": "1:00 PM",
+        "format": "Arena",
+        "rated": true,
+        "time_control": "1+0",
+        "time_class": "bullet",
+        "minutes": 27,
+        "players": 366,
+        "rank": 88,
+        "score": 12,
+        "games": 16,
+        "wins": 6,
+        "losses": 10,
+        "draws": 0,
+        "performance": 1835,
+        "rating": 1895
+      },
+      {
+        "name": "Hourly Bullet Arena",
+        "platform": "Lichess",
+        "date": "2026-02-25",
+        "time_et": "2:30 PM",
+        "format": "Arena",
+        "rated": true,
+        "time_control": "1+0",
+        "time_class": "bullet",
+        "minutes": 27,
+        "players": 329,
+        "rank": 36,
+        "score": 16,
+        "games": 14,
+        "wins": 7,
+        "losses": 7,
+        "draws": 0,
+        "performance": 2016,
+        "rating": 1899
+      }
+    ]
+  }
+}
