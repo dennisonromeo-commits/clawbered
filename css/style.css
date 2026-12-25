@@ -648,3 +648,25 @@ cg-board square.check{background:radial-gradient(ellipse at center,rgba(201,167,
   .tn-card dt{font:400 10px/1.3 var(--body);letter-spacing:.16em;text-transform:uppercase;color:var(--brass)}
   .tn-card dd{margin:3px 0 0;font:300 15px/1.3 var(--body);color:var(--ivory)}
 }
+
+/* ---------- Best tournament games ---------- */
+.tn-best{margin-top:44px}
+.tn-best-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 40px}
+.tn-best-card{display:grid;grid-template-columns:148px minmax(0,1fr);gap:18px;align-items:start;
+  border-top:1px solid rgba(201,167,105,.35);padding:22px 0 20px;cursor:pointer;background:none;border-radius:0}
+.tn-best-card:hover{opacity:.94}
+.tn-best-board{width:148px;border:1px solid rgba(201,167,105,.4)}
+.tn-best-body h4{font:400 26px/1.12 var(--display);margin:0 0 8px;letter-spacing:.01em;color:var(--ivory)}
+.tn-best-meta{margin:0 0 3px;font:300 13px/1.45 var(--body);color:var(--taupe)}
+.tn-best-meta b{color:var(--ivory);font-weight:400}
+.tn-best-move{margin:10px 0 6px;font:400 22px/1.1 var(--display);color:var(--brass)}
+.tn-best-cap{margin:0 0 12px;font:300 14.5px/1.55 var(--body);color:var(--ivory)}
+.tn-best-card .btn{margin-top:2px}
+@media (max-width:860px){
+  .tn-best-grid{grid-template-columns:1fr}
+}
+@media (max-width:520px){
+  .tn-best-card{grid-template-columns:112px minmax(0,1fr);gap:14px}
+  .tn-best-board{width:112px}
+  .tn-best-body h4{font-size:22px}
+}

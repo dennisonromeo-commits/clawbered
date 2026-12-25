@@ -137,6 +137,13 @@ document.addEventListener("click", (e) => {
   const b = e.target.closest("[data-play]");
   if (b) { e.preventDefault(); playGame(b.dataset.play); }
 });
+document.addEventListener("keydown", (e) => {
+  if (e.key !== "Enter" && e.key !== " ") return;
+  const b = e.target.closest("[data-play][role='button']");
+  if (!b || e.target.closest("button")) return;
+  e.preventDefault();
+  playGame(b.dataset.play);
+});
 
 // lazy mini boards: render when scrolled into view
 const miniObs = new IntersectionObserver((es) => es.forEach((x) => {
@@ -962,7 +969,29 @@ function renderTournaments(D) {
       <p class="tn-note">Arena score is Lichess tournament points, not a win total. Performance is the tournament performance rating.</p>
     </div>` : "";
 
-  body.innerHTML = winHtml + otherHtml + table;
+  const featured = Array.isArray(T.featured_games) ? T.featured_games.filter((g) => g && Array.isArray(g.san) && g.san.length) : [];
+  const best = featured.length ? `<div class="tn-best" id="tn-best">
+      <h3 class="tn-h">Best tournament games</h3>
+      <div class="tn-best-grid">${featured.map((g) => {
+        const uid = g.id;
+        const opp = `vs\u00a0Opponent\u00a0(${Number.isFinite(Number(g.opp_rating)) ? Number(g.opp_rating) : "?"})`;
+        const side = g.color === "Black" ? "Black" : "White";
+        const tc = [g.tc, g.tclass].filter(Boolean).join(" ");
+        return `<article class="tn-best-card" data-card="${esc(uid)}" data-play="${esc(uid)}" role="button" tabindex="0" title="Replay this game">
+          <div class="mini tn-best-board" data-mini="${esc(uid)}"></div>
+          <div class="tn-best-body">
+            <h4>${esc(g.title || "Tournament game")}</h4>
+            <p class="tn-best-meta">${esc(g.tournament || "")} · ${esc(fmtDate(g.date))} · ${esc(tc)}</p>
+            <p class="tn-best-meta"><b>${esc(opp)}</b> · as ${esc(side)} · won by checkmate</p>
+            <p class="tn-best-move">${esc(g.key_move_label || g.key_move_san || "")}</p>
+            ${g.caption ? `<p class="tn-best-cap">${esc(g.caption)}</p>` : ""}
+            <button type="button" class="btn" data-play="${esc(uid)}">Replay</button>
+          </div>
+        </article>`;
+      }).join("")}</div>
+    </div>` : "";
+
+  body.innerHTML = winHtml + otherHtml + table + best;
 }
 
 // ---------- anchor landing: deep links (#rosen, #vault…) and nav clicks land on the section heading ----------
@@ -1069,6 +1098,9 @@ function registerAll(D) {
     const g = register(c, { title, stickers: st, caption: cap });
     if (g.score == null) g.score = 6 + Math.max(0, 2 - c.myclk) + Math.min(5, -c.deficit / 4);
     c._uid = g.uid;
+  }
+  for (const g of D.tournaments?.featured_games || []) {
+    if (g && Array.isArray(g.san) && g.san.length) register(g);
   }
   for (const e of D.endgame?.items || []) {
     const ex = e.id && REG.get(e.id);
