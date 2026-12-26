@@ -190,7 +190,7 @@ function renderHero(D) {
   const feat = (D.highlights?.items || []).find((h) => h.id === "g-85635f7681");
   const gap = feat && (feat.stickers || []).map((st) => String(st).match(/\+(\d+)\s*UPSET/i)).find(Boolean);
   if (feat && gap && feat.opp_rating != null && feat.moves != null) {
-    const upset = { value: `+${gap[1]}`, label: `best upset: mated a ${feat.opp_rating}`, sub: feat.term === "mate" ? `mate in ${feat.moves}` : `in ${feat.moves}` };
+    const upset = { value: `+${gap[1]}`, label: `best full-clock upset: mated a ${feat.opp_rating}`, sub: feat.term === "mate" ? `mate in ${feat.moves}` : `in ${feat.moves}` };
     const at = tickets.findIndex((h) => h.label === "wins in 2026");
     tickets.splice(at < 0 ? tickets.length : at + 1, 0, upset);
   }
@@ -842,7 +842,7 @@ function renderRosen(D) {
   $("rs-cap").innerHTML = `per <a href="https://rosenscore.com" target="_blank" rel="noopener">rosenscore.com</a> rules${games ? `, ${nf(games)} games on ${both ? "Chess.com + Lichess" : "Chess.com"}` : ""}${asMon ? `, ${esc(asMon)}` : ""}`;
   // one example game per feat (data/rosen_examples.json, or rosen_score.examples); never reads opponent names
   const EX = new Map((Array.isArray(D.rosen_examples) ? D.rosen_examples : D.rosen_examples?.items || R.examples || [])
-    .filter((x) => x && x.feat && x.fen).map((x) => [x.feat, x]));
+    .filter((x) => x && x.feat && x.fen && x.result === "win").map((x) => [x.feat, x]));
   $("rs-grid").innerHTML = feats.map(({ k, v, cc, li }, i) => {
     const ex = EX.get(k);
     const split = cc != null || li != null ? `<div class="rs-sitesplit">Chess.com ${nf(cc || 0)} · Lichess ${nf(li || 0)}</div>` : "";
@@ -932,26 +932,24 @@ function renderTournaments(D) {
     </div>` : "";
 
   const rows = items.map((x) => {
-    const rec = Number.isFinite(x.wins) ? tnRecord(x.wins, x.losses || 0, x.draws || 0) : "";
     return `<tr>
       <td>${esc(fmtDate(x.date))}<span class="tn-time">${esc(x.time_et || "")} ET</span></td>
       <td>${esc(x.name)}</td>
       <td>${esc([x.time_control, x.time_class].filter(Boolean).join(" "))}</td>
       <td>${esc(tnOrdinal(x.rank))} <span class="tn-of">of ${nf(x.players)}</span></td>
       <td>${nf(x.score)}</td>
-      <td>${nf(x.games)}${rec ? `<span class="tn-time">${esc(rec)}</span>` : ""}</td>
+      <td>${nf(x.games)}</td>
       <td>${x.performance != null ? esc(x.performance) : "–"}</td>
     </tr>`;
   }).join("");
   const cards = items.map((x) => {
-    const rec = Number.isFinite(x.wins) ? tnRecord(x.wins, x.losses || 0, x.draws || 0) : "";
     return `<article class="tn-card">
       <div class="tn-card-top"><b>${esc(x.name)}</b><span>${esc(fmtDate(x.date))} · ${esc(x.time_et || "")} ET</span></div>
       <dl>
         <div><dt>Time control</dt><dd>${esc([x.time_control, x.time_class].filter(Boolean).join(" "))}</dd></div>
         <div><dt>Rank</dt><dd>${esc(tnOrdinal(x.rank))} of ${nf(x.players)}</dd></div>
         <div><dt>Score</dt><dd>${nf(x.score)}</dd></div>
-        <div><dt>Games</dt><dd>${nf(x.games)}${rec ? ` · ${esc(rec)}` : ""}</dd></div>
+        <div><dt>Games</dt><dd>${nf(x.games)}</dd></div>
         <div><dt>Performance</dt><dd>${x.performance != null ? esc(x.performance) : "–"}</dd></div>
       </dl>
     </article>`;
