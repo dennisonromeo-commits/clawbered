@@ -489,7 +489,7 @@ function renderRatings(D) {
   // phones get a narrower viewBox (bigger type, taller plot); desktop a wide one
   const narrow = (svg.parentElement.clientWidth || 1000) < 640;
   const W = narrow ? 520 : 1000, H = narrow ? 460 : 440, fs = narrow ? 1.35 : 1;
-  const m = narrow ? { l: 46, r: 16, t: 54, b: 34 } : { l: 52, r: 70, t: 20, b: 36 };
+  const m = narrow ? { l: 46, r: 62, t: 54, b: 34 } : { l: 52, r: 70, t: 44, b: 36 };
   svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
   const t0 = Date.parse(R.period.start), t1 = Date.parse(R.period.end);
   const X = (d) => m.l + ((Date.parse(d) - t0) / (t1 - t0)) * (W - m.l - m.r);
@@ -523,9 +523,9 @@ function renderRatings(D) {
         const onLine = pts.find((p) => p[0] === P.date && p[1] === P.peak);
         const px = X(P.date), py = Y(P.peak);
         const feat = n === FEATURED, nearEnd = px > W - m.r - 120;
-        const labY = py < m.t + 36 ? py + (feat ? 28 : 20) : py - (feat ? 22 : 14);
+        const labY = feat ? m.t - 16 : py - 14;
         g += `<circle class="${feat ? "peak-dot" : ""}" data-peak="${P.peak}" cx="${px}" cy="${py}" r="${feat ? 8 : 5}" fill="${c}" stroke="#0B1410" stroke-width="2"/>`
-          + `<text x="${nearEnd ? px - 14 : px}" y="${labY}" text-anchor="${nearEnd ? "end" : "middle"}" fill="${c}" font-size="${(feat ? 16 : 12) * fs}" font-family="Jost,sans-serif" font-variant="tabular-nums" letter-spacing=".08em">PEAK ${P.peak}${feat ? " · " + fmtDate(P.date).replace(/, \d{4}/, "") : ""}</text>`;
+          + `<text x="${nearEnd ? px + (feat ? 10 : -14) : px}" y="${labY}" text-anchor="${nearEnd ? "end" : "middle"}" fill="${c}" font-size="${(feat ? 16 : 12) * fs}" font-family="Jost,sans-serif" font-variant="tabular-nums" letter-spacing=".08em">PEAK ${P.peak}${feat ? " · " + fmtDate(P.date).replace(/, \d{4}/, "") : ""}</text>`;
         if (onLine && onLine === pts[pts.length - 1]) { svg._skipLast = (svg._skipLast || new Set()).add(n); }
       }
       const last = pts[pts.length - 1];
@@ -706,9 +706,9 @@ function renderBrilliant(D) {
   // Keep the file's order. If any non-wins are present, show wins first without otherwise reordering
   // (so 28.Ra1 on Nov 16 can sit ahead of later-dated cards, as the file specifies).
   const items = raw.filter((x) => x.result === "W").concat(raw.filter((x) => x.result !== "W"));
-  // headline: Chess.com's lifetime brilliancy tally. A `count` that is just the number of items is not that tally, so fall back to 222.
+  // headline: Chess.com's lifetime brilliancy tally. A `count` that is just the number of items is not that tally, so show a dash instead.
   const c = Number(B?.count);
-  $("bm-num").textContent = nf(Number.isFinite(c) && c > items.length ? c : 222);
+  $("bm-num").textContent = Number.isFinite(c) && c > items.length ? nf(c) : "–";
   if (!items.length) { $("bm-grid").innerHTML = ""; return; }
   $("bm-grid").innerHTML = items.map((it, i) => {
     const year = String(it.date || "").slice(0, 4);
